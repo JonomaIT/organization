@@ -1,11 +1,11 @@
 name: CI
 
 # Logic lives in JonomaIT/pipelines: this file only says when to run it.
+# Pull requests only. main accepts only squash merges of PRs that are up to date and passed these
+# checks (ruleset: strict required checks), so the merged commit is the tree already checked; a
+# run on push would repeat it. After the merge, deploy.yml plans and applies main.
 on:
   pull_request:
-    branches:
-      - main
-  push:
     branches:
       - main
 
