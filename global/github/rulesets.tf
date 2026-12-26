@@ -14,7 +14,7 @@ resource "github_repository_ruleset" "main" {
   dynamic "bypass_actors" {
     for_each = each.value.approvals > 0 ? [1] : []
     content {
-      actor_id    = 1 # the fixed id GitHub uses for the OrganizationAdmin role
+      actor_id    = 0 # GitHub ignores the id of this role and returns none, which the provider reads as 0
       actor_type  = "OrganizationAdmin"
       bypass_mode = "pull_request"
     }
