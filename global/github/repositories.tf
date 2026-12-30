@@ -32,8 +32,10 @@ resource "github_repository" "repo" {
     secret_scanning {
       status = "enabled"
     }
+    # GitHub turns push protection off when a repo is archived (read-only: there is no push to
+    # check), so asking for it there would be drift forever.
     secret_scanning_push_protection {
-      status = "enabled"
+      status = each.value.archived ? "disabled" : "enabled"
     }
   }
 

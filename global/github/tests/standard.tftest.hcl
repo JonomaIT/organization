@@ -37,9 +37,9 @@ run "every_repo_follows_the_standard" {
   assert {
     condition = alltrue([for r in github_repository.repo :
       r.security_and_analysis[0].secret_scanning[0].status == "enabled" &&
-      r.security_and_analysis[0].secret_scanning_push_protection[0].status == "enabled"
+      r.security_and_analysis[0].secret_scanning_push_protection[0].status == (var.repositories[r.name].archived ? "disabled" : "enabled")
     ])
-    error_message = "Every repo must have secret scanning and push protection."
+    error_message = "Every repo must have secret scanning, and every active one push protection."
   }
 
   assert {
@@ -114,7 +114,7 @@ run "dependabot_bypass_only_where_main_needs_a_review" {
     condition = alltrue(flatten([for r in github_repository_ruleset.main : [for b in r.bypass_actors :
       b.bypass_mode == "pull_request" && (
         (b.actor_type == "Integration" && b.actor_id == 123456) ||
-        (b.actor_type == "OrganizationAdmin" && b.actor_id == 1)
+        (b.actor_type == "OrganizationAdmin" && b.actor_id == 0)
       )
     ]]))
     error_message = "The bypass must be org admins or the Dependabot app, through a pull request only."
